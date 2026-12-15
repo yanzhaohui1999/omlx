@@ -2632,6 +2632,8 @@ class Scheduler:
         # TurboQuant KV cache (set by engine if model_settings has it enabled)
         self._turboquant_kv_bits: float | None = None
         self._turboquant_kv_scheme = "turboquant"
+        # Evidence for /api/status that a served request converted layers.
+        self._turboquant_kv_converted_layers: int = 0
         self._turboquant_skip_last: bool = True
         # Memoized MLA-architecture detection (see _model_uses_mla / #1613).
         self._mla_model: bool | None = None
@@ -4489,6 +4491,7 @@ class Scheduler:
                         new_caches.append(c)
                 cache_obj.caches = tuple(new_caches)
         if converted > 0:
+            self._turboquant_kv_converted_layers += converted
             skip_msg = ", skipped last KVCache layer" if skip_last else ""
             logger.info(
                 f"{scheme}: converted {converted}/{len(prompt_cache)} "
